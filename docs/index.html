@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,15 +7,17 @@
 <meta name="description" content="Kleaner — Linux system optimizer and monitor built with Qt 6: resources, processes, systemd services, startup apps, system cleanup and an /etc/hosts editor. For Arch Linux.">
 <meta name="robots" content="index, follow">
 <meta name="google-site-verification" content="3NiXEhPto0HdCL29mcyWzzxfceoX-RypoAbln5yUmF8">
-<meta name="theme-color" content="#0f1115">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0c10">
+<meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://volrencs.github.io/Kleaner/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kleaner">
 <meta property="og:url" content="https://volrencs.github.io/Kleaner/">
 <meta property="og:title" content="Kleaner — Linux System Optimizer">
-<meta property="og:description" content="Resource monitoring, systemd services, startup apps, system cleanup and a hosts editor — in one dark application for Arch Linux.">
+<meta property="og:description" content="Resource monitoring, systemd services, startup apps, system cleanup and a hosts editor — in one application for Arch Linux.">
 <meta property="og:image" content="https://raw.githubusercontent.com/VolRencs/Kleaner/main/docs/screenshots/dashboard.png">
+<meta property="og:image:width" content="1240">
+<meta property="og:image:height" content="800">
 <meta property="og:image:alt" content="Kleaner dashboard">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="ru_RU">
@@ -23,11 +25,31 @@
 <meta name="twitter:title" content="Kleaner — Linux System Optimizer">
 <meta name="twitter:description" content="Live resource monitoring, systemd services, startup apps, system cleaner and hosts editor for Arch Linux.">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/VolRencs/Kleaner/main/docs/screenshots/dashboard.png">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="preload" as="image" href="screenshots/dashboard.png" fetchpriority="high">
+<link rel="stylesheet" href="style.css?v=12">
 <script>
-(function(){var d=document.documentElement;if(!window.matchMedia('(min-width: 901px) and (prefers-reduced-motion: no-preference)').matches)return;var ok=window.CSS&&CSS.supports&&CSS.supports('animation-timeline','--gallery')&&CSS.supports('animation-range','10% 90%')&&CSS.supports('view-timeline-name','--gallery');d.classList.add('scrolly');d.classList.add(ok?'scrolly-native':'scrolly-js');})();
+(function () {
+  var d = document.documentElement;
+  var lang;
+  try { lang = localStorage.getItem('kleaner-lang'); } catch (e) {}
+  if (lang !== 'ru' && lang !== 'en') {
+    lang = (navigator.language || 'en').toLowerCase().startsWith('ru') ? 'ru' : 'en';
+  }
+  d.lang = lang;
+  var theme;
+  try { theme = localStorage.getItem('kleaner-theme'); } catch (e) {}
+  if (theme !== 'light' && theme !== 'dark') {
+    theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+  d.dataset.theme = theme;
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', theme === 'light' ? '#edf2f8' : '#0a0c10');
+  if (window.matchMedia('(min-width: 901px) and (prefers-reduced-motion: no-preference)').matches) {
+    d.classList.add('scrolly');
+  }
+})();
 </script>
-<link rel="icon" href="https://raw.githubusercontent.com/VolRencs/Kleaner/main/kleaner/resources/kleaner-circle.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -47,64 +69,180 @@
 </script>
 </head>
 <body>
-<header class="nav">
-  <div class="container nav-inner">
-    <button type="button" class="logo" data-scroll-top aria-label="Наверх / To top">
-      <img src="https://raw.githubusercontent.com/VolRencs/Kleaner/main/kleaner/resources/Kleaner-logo.svg" alt="Kleaner" class="logo-banner">
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-github" viewBox="0 0 16 16">
+    <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+  </symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>
+  </symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24">
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20 14.5A8.2 8.2 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/>
+  </symbol>
+  <symbol id="i-install" viewBox="0 0 24 24">
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24">
+    <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.2 4.2L19 7"/>
+  </symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24">
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 14a8 8 0 1 1 16 0M12 14l4-4M3 19h18"/>
+  </symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24">
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 18l4-6 4 3 5-8 3 4M4 21h16"/>
+  </symbol>
+  <symbol id="i-list" viewBox="0 0 24 24">
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M9 6h12M9 12h12M9 18h12"/>
+    <circle cx="5" cy="6" r="1.2" fill="currentColor"/>
+    <circle cx="5" cy="12" r="1.2" fill="currentColor"/>
+    <circle cx="5" cy="18" r="1.2" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24">
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5"/>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24">
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/>
+  </symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24">
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6"/>
+  </symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 12h18M12 3c2.5 2.4 4 5.6 4 9s-1.5 6.6-4 9c-2.5-2.4-4-5.6-4-9s1.5-6.6 4-9z"/>
+  </symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24">
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 1 0 9 9c0-.5-.4-1-1-1h-3a2 2 0 0 1-2-2V4c0-.6-.4-1-1-1z"/>
+  </symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24">
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 8h10M18 8h2M4 16h2M10 16h10"/>
+    <circle cx="16" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <circle cx="8" cy="16" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="i-info" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 11v6"/>
+    <circle cx="12" cy="7.5" r="1.2" fill="currentColor"/>
+  </symbol>
+</svg>
+
+<header class="nav-wrap">
+  <nav class="nav" aria-label="Main navigation" data-i18n-aria="nav.label">
+    <button type="button" class="brand" data-scroll-top aria-label="To top" data-i18n-aria="nav.top">
+      <img class="logo-dark" src="assets/logo.svg" alt="Kleaner">
+      <img class="logo-light" src="assets/logo-light.svg" alt="Kleaner">
     </button>
-    <div class="nav-right">
-      <div class="langseg" role="group" aria-label="Language / Язык"><button type="button" data-lang="ru" class="on">RU</button><button type="button" data-lang="en">EN</button></div>
-      <a href="https://github.com/VolRencs/Kleaner" target="_blank" rel="noopener" class="gh" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+    <div class="nav-actions">
+      <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle theme">
+        <svg class="icon icon-sun"><use href="#i-sun"/></svg>
+        <svg class="icon icon-moon"><use href="#i-moon"/></svg>
+      </button>
+      <div class="segmented" role="group" aria-label="Language / Язык">
+        <button type="button" data-lang="ru" class="on" aria-pressed="true">RU</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="icon-btn" href="https://github.com/VolRencs/Kleaner" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg class="icon"><use href="#i-github"/></svg>
+      </a>
     </div>
-  </div>
+  </nav>
 </header>
 
 <main>
-<!-- HERO -->
 <section class="hero">
   <div class="container hero-grid">
-    <div class="hero-left">
-      <h1 data-i18n="hero.title" data-i18n-html>Monitoring, services and cleanup <span class="blue">in a single app.</span></h1>
+    <div class="hero-copy" data-reveal>
+      <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span><span data-i18n="hero.eyebrow">Open source · Qt 6 + KDE</span></p>
+      <h1 data-i18n-html="hero.title">Monitoring, services and cleanup <span class="grad">in a single app.</span></h1>
       <p class="desc" data-i18n="hero.desc">Kleaner shows CPU, memory, disk and network usage, manages systemd services and startup entries, and cleans caches and logs. Built with Qt 6 and KDE Frameworks 6 for Arch Linux.</p>
       <div class="btns">
-        <a class="btn primary" href="https://github.com/VolRencs/Kleaner#installation"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M5 19h14"/></svg> <b data-i18n="hero.install">Install</b><small data-i18n="hero.forArch">for Arch Linux</small></a>
-        <a class="btn outline" href="https://github.com/VolRencs/Kleaner" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span data-i18n="hero.github">Source code</span></a>
+        <a class="btn primary" href="https://github.com/VolRencs/Kleaner#installation" id="dlInstall">
+          <svg class="icon"><use href="#i-install"/></svg>
+          <span><b data-i18n="hero.install">Install</b> <small data-i18n="hero.forArch">for Arch Linux</small></span>
+        </a>
+        <a class="btn secondary" href="https://github.com/VolRencs/Kleaner" target="_blank" rel="noopener">
+          <svg class="icon"><use href="#i-github"/></svg>
+          <span data-i18n="hero.github">Source code</span>
+        </a>
       </div>
-      <p class="release"><span data-i18n="hero.release">Latest release:</span> <span data-kleaner-version>v1.4.0</span> &nbsp;•&nbsp; Qt 6.12+ &nbsp;•&nbsp; KDE Frameworks 6.30+</p>
+      <p class="release">
+        <span data-i18n="hero.release">Latest release:</span>
+        <strong data-kleaner-version>v1.4.0</strong>
+        <span class="dot-sep" aria-hidden="true">•</span>
+        <span>Qt 6.12+</span>
+        <span class="dot-sep" aria-hidden="true">•</span>
+        <span>KDE Frameworks 6.30+</span>
+      </p>
     </div>
-    <div class="hero-right">
-      <div class="laptop">
-        <div class="laptop-screen">
-          <img src="screenshots/dashboard.png" alt="Kleaner — system overview" width="1240" height="800" loading="eager" fetchpriority="high">
-        </div>
-        <div class="laptop-base" aria-hidden="true"></div>
+    <div class="hero-visual" data-reveal>
+      <div class="shot-stage">
+        <div class="shot-glow" aria-hidden="true"></div>
+        <figure class="shot-card">
+          <img src="screenshots/dashboard.png" width="1240" height="800" alt="Kleaner — system overview" data-i18n-alt="alt.dashboard" fetchpriority="high" decoding="async">
+        </figure>
+        <div class="float-pill pill-top" aria-hidden="true"><span class="status-dot"></span>Qt 6 · QML</div>
+        <div class="float-pill pill-bottom" aria-hidden="true"><span class="status-dot cyan"></span>systemd · KAuth</div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- FEATURES -->
 <section class="features">
   <div class="container">
-    <h2 data-i18n="feat.title">Features</h2>
-    <p class="sub" data-i18n="feat.sub">Nine pages: monitoring, processes, services, startup, cleanup, hosts and settings.</p>
-    <div class="grid8">
-      <div class="f"><div class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/><path d="M3 19h18"/></svg></div><h3 data-i18n="f1t">System monitoring</h3><p data-i18n="f1d">CPU (total and per core), memory, disk and network, refreshed every second.</p></div>
-      <div class="f"><div class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l4-6 4 3 5-8 3 4"/><path d="M4 21h16"/></svg></div><h3 data-i18n="f2t">Metric history</h3><p data-i18n="f2d">60-second charts for load, memory, disk and network.</p></div>
-      <div class="f"><div class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg></div><h3 data-i18n="f3t">Processes</h3><p data-i18n="f3d">Sort by columns, search by name, user or PID, terminate with SIGTERM or SIGKILL.</p></div>
-      <div class="f"><div class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></div><h3 data-i18n="f4t">systemd services</h3><p data-i18n="f4d">Start, stop, restart and enable units over D-Bus and polkit.</p></div>
-      <div class="f"><div class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div><h3 data-i18n="f5t">Startup apps</h3><p data-i18n="f5d">Entries from ~/.config/autostart and /etc/xdg/autostart: toggle and edit.</p></div>
-      <div class="f"><div class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></div><h3 data-i18n="f6t">System cleaner</h3><p data-i18n="f6d">Trash, caches, /tmp, /var/log, systemd journal, pacman cache and orphan packages.</p></div>
-      <div class="f"><div class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 4 5.6 4 9s-1.5 6.6-4 9c-2.5-2.4-4-5.6-4-9s1.5-6.6 4-9z"/></svg></div><h3 data-i18n="f7t">/etc/hosts</h3><p data-i18n="f7d">Entry table with IPv4/IPv6 validation and an atomic write through KAuth.</p></div>
-      <div class="f"><div class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9c0-.5-.4-1-1-1h-3a2 2 0 0 1-2-2V4c0-.6-.4-1-1-1z"/></svg></div><h3 data-i18n="f8t">Languages and appearance</h3><p data-i18n="f8d">Russian and Ukrainian interfaces, runtime language switching, dark theme.</p></div>
+    <header class="section-head" data-reveal>
+      <p class="eyebrow" data-i18n="feat.eyebrow">Features</p>
+      <h2 data-i18n="feat.title">Everything under control</h2>
+      <p class="sub" data-i18n="feat.sub">Nine pages: monitoring, processes, services, startup, cleanup, hosts and settings.</p>
+    </header>
+    <div class="feature-grid">
+      <article class="feature-card" data-reveal>
+        <div class="feature-icon"><svg class="icon"><use href="#i-gauge"/></svg></div>
+        <h3 data-i18n="f1t">System monitoring</h3>
+        <p data-i18n="f1d">CPU (total and per core), memory, disk and network, refreshed every second.</p>
+      </article>
+      <article class="feature-card" data-reveal>
+        <div class="feature-icon"><svg class="icon"><use href="#i-chart"/></svg></div>
+        <h3 data-i18n="f2t">Metric history</h3>
+        <p data-i18n="f2d">60-second charts for load, memory, disk and network.</p>
+      </article>
+      <article class="feature-card" data-reveal>
+        <div class="feature-icon"><svg class="icon"><use href="#i-list"/></svg></div>
+        <h3 data-i18n="f3t">Processes</h3>
+        <p data-i18n="f3d">Sort by columns, search by name, user or PID, terminate with SIGTERM or SIGKILL.</p>
+      </article>
+      <article class="feature-card" data-reveal>
+        <div class="feature-icon"><svg class="icon"><use href="#i-cube"/></svg></div>
+        <h3 data-i18n="f4t">systemd services</h3>
+        <p data-i18n="f4d">Start, stop, restart and enable units over D-Bus and polkit.</p>
+      </article>
+      <article class="feature-card" data-reveal>
+        <div class="feature-icon"><svg class="icon"><use href="#i-arrow"/></svg></div>
+        <h3 data-i18n="f5t">Startup apps</h3>
+        <p data-i18n="f5d">Entries from ~/.config/autostart and /etc/xdg/autostart: toggle and edit.</p>
+      </article>
+      <article class="feature-card" data-reveal>
+        <div class="feature-icon"><svg class="icon"><use href="#i-trash"/></svg></div>
+        <h3 data-i18n="f6t">System cleaner</h3>
+        <p data-i18n="f6d">Trash, caches, /tmp, /var/log, systemd journal, pacman cache and orphan packages.</p>
+      </article>
+      <article class="feature-card" data-reveal>
+        <div class="feature-icon"><svg class="icon"><use href="#i-globe"/></svg></div>
+        <h3 data-i18n="f7t">/etc/hosts</h3>
+        <p data-i18n="f7d">Entry table with IPv4/IPv6 validation and an atomic write through KAuth.</p>
+      </article>
+      <article class="feature-card" data-reveal>
+        <div class="feature-icon"><svg class="icon"><use href="#i-palette"/></svg></div>
+        <h3 data-i18n="f8t">Languages and appearance</h3>
+        <p data-i18n="f8d">Russian and Ukrainian interfaces, runtime language switching, dark theme.</p>
+      </article>
     </div>
   </div>
 </section>
 
-<!-- PAGES GALLERY (pinned scrollytelling) -->
-<section class="gallery" aria-labelledby="pages-title">
-  <div class="container gallery-head">
-    <p class="eyebrow" data-i18n="gal.eyebrow">PAGES</p>
+<section class="gallery" id="pages" aria-labelledby="pages-title">
+  <div class="container section-head gallery-head" data-reveal>
+    <p class="eyebrow" data-i18n="gal.eyebrow">Pages</p>
     <h2 id="pages-title" data-i18n="gal.title">Application pages</h2>
     <p class="sub" data-i18n="gal.sub">Screenshots from a regular session: the interface and its controls.</p>
   </div>
@@ -115,10 +253,12 @@
         <div class="stage-grid">
           <article class="slide">
             <div class="page-media">
-              <div class="laptop"><div class="laptop-screen"><img src="screenshots/dashboard.png" alt="Dashboard" loading="lazy"></div><div class="laptop-base" aria-hidden="true"></div></div>
+              <figure class="shot-card page-shot">
+                <img src="screenshots/dashboard.png" width="1240" height="800" alt="Kleaner — system overview" data-i18n-alt="alt.dashboard" loading="lazy" decoding="async">
+              </figure>
             </div>
             <div class="page-text">
-              <div class="page-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/><path d="M3 19h18"/></svg></div>
+              <div class="page-icon"><svg class="icon"><use href="#i-gauge"/></svg></div>
               <h3 data-i18n="dash.t">Overview</h3>
               <p data-i18n="dash.d">Three ring gauges (CPU, memory, root volume) and a spec table: host, distribution, kernel, CPU model, user and uptime. Below — mounted volumes with used space.</p>
               <ul class="page-points">
@@ -130,10 +270,12 @@
           </article>
           <article class="slide">
             <div class="page-media">
-              <div class="laptop"><div class="laptop-screen"><img src="screenshots/resources.png" alt="Resources" loading="lazy"></div><div class="laptop-base" aria-hidden="true"></div></div>
+              <figure class="shot-card page-shot">
+                <img src="screenshots/resources.png" width="1240" height="800" alt="Kleaner — resource monitoring" data-i18n-alt="alt.resources" loading="lazy" decoding="async">
+              </figure>
             </div>
             <div class="page-text">
-              <div class="page-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l4-6 4 3 5-8 3 4"/><path d="M4 21h16"/></svg></div>
+              <div class="page-icon"><svg class="icon"><use href="#i-chart"/></svg></div>
               <h3 data-i18n="res.t">Resources</h3>
               <p data-i18n="res.d">Five overview charts with 60 seconds of history plus a per-core breakdown. Data accumulates while the app is running and is not reset when you switch pages.</p>
               <ul class="page-points">
@@ -145,10 +287,12 @@
           </article>
           <article class="slide">
             <div class="page-media">
-              <div class="laptop"><div class="laptop-screen"><img src="screenshots/processes.png" alt="Processes" loading="lazy"></div><div class="laptop-base" aria-hidden="true"></div></div>
+              <figure class="shot-card page-shot">
+                <img src="screenshots/processes.png" width="1240" height="800" alt="Kleaner — process list" data-i18n-alt="alt.processes" loading="lazy" decoding="async">
+              </figure>
             </div>
             <div class="page-text">
-              <div class="page-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg></div>
+              <div class="page-icon"><svg class="icon"><use href="#i-list"/></svg></div>
               <h3 data-i18n="proc.t">Processes</h3>
               <p data-i18n="proc.d">Process table with click-to-sort columns and search by name, user or PID. The list refreshes every 2 seconds while the scroll position and selected row stay put.</p>
               <ul class="page-points">
@@ -160,10 +304,12 @@
           </article>
           <article class="slide">
             <div class="page-media">
-              <div class="laptop"><div class="laptop-screen"><img src="screenshots/services.png" alt="Services" loading="lazy"></div><div class="laptop-base" aria-hidden="true"></div></div>
+              <figure class="shot-card page-shot">
+                <img src="screenshots/services.png" width="1240" height="800" alt="Kleaner — systemd services" data-i18n-alt="alt.services" loading="lazy" decoding="async">
+              </figure>
             </div>
             <div class="page-text">
-              <div class="page-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></div>
+              <div class="page-icon"><svg class="icon"><use href="#i-cube"/></svg></div>
               <h3 data-i18n="svc.t">Services</h3>
               <p data-i18n="svc.d">systemd units with description, state and an autostart switch. Start, stop and restart go over D-Bus; polkit asks for a password when needed.</p>
               <ul class="page-points">
@@ -175,10 +321,12 @@
           </article>
           <article class="slide">
             <div class="page-media">
-              <div class="laptop"><div class="laptop-screen"><img src="screenshots/startup.png" alt="Startup Apps" loading="lazy"></div><div class="laptop-base" aria-hidden="true"></div></div>
+              <figure class="shot-card page-shot">
+                <img src="screenshots/startup.png" width="1240" height="800" alt="Kleaner — startup apps" data-i18n-alt="alt.startup" loading="lazy" decoding="async">
+              </figure>
             </div>
             <div class="page-text">
-              <div class="page-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+              <div class="page-icon"><svg class="icon"><use href="#i-arrow"/></svg></div>
               <h3 data-i18n="start.t">Startup apps</h3>
               <p data-i18n="start.d">Entries from ~/.config/autostart and /etc/xdg/autostart. Disabling a system entry copies it into your user directory.</p>
               <ul class="page-points">
@@ -190,10 +338,12 @@
           </article>
           <article class="slide">
             <div class="page-media">
-              <div class="laptop"><div class="laptop-screen"><img src="screenshots/cleaner.png" alt="System Cleaner" loading="lazy"></div><div class="laptop-base" aria-hidden="true"></div></div>
+              <figure class="shot-card page-shot">
+                <img src="screenshots/cleaner.png" width="1240" height="800" alt="Kleaner — system cleaner" data-i18n-alt="alt.cleaner" loading="lazy" decoding="async">
+              </figure>
             </div>
             <div class="page-text">
-              <div class="page-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></div>
+              <div class="page-icon"><svg class="icon"><use href="#i-trash"/></svg></div>
               <h3 data-i18n="clean.t">System cleaner</h3>
               <p data-i18n="clean.d">Seven categories with size calculation. Tick the items you need, see the total size and remove them; selections persist across restarts.</p>
               <ul class="page-points">
@@ -205,10 +355,12 @@
           </article>
           <article class="slide">
             <div class="page-media">
-              <div class="laptop"><div class="laptop-screen"><img src="screenshots/hosts.png" alt="Hosts" loading="lazy"></div><div class="laptop-base" aria-hidden="true"></div></div>
+              <figure class="shot-card page-shot">
+                <img src="screenshots/hosts.png" width="1240" height="800" alt="Kleaner — hosts editor" data-i18n-alt="alt.hosts" loading="lazy" decoding="async">
+              </figure>
             </div>
             <div class="page-text">
-              <div class="page-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 4 5.6 4 9s-1.5 6.6-4 9c-2.5-2.4-4-5.6-4-9s1.5-6.6 4-9z"/></svg></div>
+              <div class="page-icon"><svg class="icon"><use href="#i-globe"/></svg></div>
               <h3 data-i18n="hosts.t">Hosts</h3>
               <p data-i18n="hosts.d">A table of /etc/hosts entries: address and hostnames. IPv4/IPv6 and names are validated before saving; the write goes through KAuth.</p>
               <ul class="page-points">
@@ -220,10 +372,12 @@
           </article>
           <article class="slide">
             <div class="page-media">
-              <div class="laptop"><div class="laptop-screen"><img src="screenshots/settings.png" alt="Settings" loading="lazy"></div><div class="laptop-base" aria-hidden="true"></div></div>
+              <figure class="shot-card page-shot">
+                <img src="screenshots/settings.png" width="1240" height="800" alt="Kleaner — settings" data-i18n-alt="alt.settings" loading="lazy" decoding="async">
+              </figure>
             </div>
             <div class="page-text">
-              <div class="page-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg></div>
+              <div class="page-icon"><svg class="icon"><use href="#i-sliders"/></svg></div>
               <h3 data-i18n="set.t">Settings</h3>
               <p data-i18n="set.d">Startup page, launch at login, close behavior (ask, minimize to tray, quit), tray icon and interface language. Settings are stored in ~/.config/kleanerrc.</p>
               <ul class="page-points">
@@ -236,10 +390,12 @@
           </article>
           <article class="slide">
             <div class="page-media">
-              <div class="laptop"><div class="laptop-screen"><img src="screenshots/about.png" alt="About" loading="lazy"></div><div class="laptop-base" aria-hidden="true"></div></div>
+              <figure class="shot-card page-shot">
+                <img src="screenshots/about.png" width="1240" height="800" alt="Kleaner — about" data-i18n-alt="alt.about" loading="lazy" decoding="async">
+              </figure>
             </div>
             <div class="page-text">
-              <div class="page-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor" stroke="none"/></svg></div>
+              <div class="page-icon"><svg class="icon"><use href="#i-info"/></svg></div>
               <h3 data-i18n="about.t">About</h3>
               <p data-i18n="about.d">Version, license, author and links: website, repository and issue tracker.</p>
               <ul class="page-points">
@@ -270,21 +426,25 @@
   </div>
 </section>
 
-<!-- UNDER THE HOOD -->
 <section class="showcase">
   <div class="container show-grid">
-    <div class="show-text">
-      <p class="eyebrow" data-i18n="show.eyebrow">IMPLEMENTATION</p>
-      <h2 data-i18n="show.title" data-i18n-html>Qt 6, KDE Frameworks 6 <span class="blue">and Wayland.</span></h2>
+    <div class="show-copy" data-reveal>
+      <p class="eyebrow" data-i18n="show.eyebrow">Implementation</p>
+      <h2 data-i18n="show.title" data-i18n-html>Qt 6, KDE Frameworks 6 <span class="grad">and Wayland.</span></h2>
       <p class="desc" data-i18n="show.desc">The interface is Qt Quick Controls with its own dark theme. Services and processes use the system D-Bus, while cleanup and /etc/hosts go through the KAuth helper with polkit confirmation.</p>
       <ul class="checks">
-        <li data-i18n="c1">One window and one process, no embedded terminal</li>
-        <li data-i18n="c2">systemd over D-Bus, file operations through KAuth</li>
-        <li data-i18n="c3">Arch Linux: build with PKGBUILD or CMake</li>
+        <li><span class="check-ic"><svg class="icon"><use href="#i-check"/></svg></span><span data-i18n="c1">One window and one process, no embedded terminal</span></li>
+        <li><span class="check-ic"><svg class="icon"><use href="#i-check"/></svg></span><span data-i18n="c2">systemd over D-Bus, file operations through KAuth</span></li>
+        <li><span class="check-ic"><svg class="icon"><use href="#i-check"/></svg></span><span data-i18n="c3">Arch Linux: build with PKGBUILD or CMake</span></li>
       </ul>
-      <p class="fmts"><span class="fmts-lbl" data-i18n="show.tech">Technologies:</span> <span class="fmt">Qt 6</span><span class="fmt">KDE Frameworks 6</span><span class="fmt">QML</span><span class="fmt">KAuth</span><span class="fmt">systemd</span><span class="fmt">Wayland</span></p>
+      <div class="formats">
+        <span class="formats-lbl" data-i18n="show.tech">Technologies:</span>
+        <div class="format-list">
+          <span class="fmt">Qt 6</span><span class="fmt">KDE Frameworks 6</span><span class="fmt">QML</span><span class="fmt">KAuth</span><span class="fmt">systemd</span><span class="fmt">Wayland</span>
+        </div>
+      </div>
     </div>
-    <div class="show-art" aria-hidden="true">
+    <div class="show-art" data-reveal aria-hidden="true">
       <svg viewBox="0 0 420 340" width="100%" height="auto" fill="none" role="presentation">
         <defs>
           <linearGradient id="artK" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -304,7 +464,6 @@
 
         <ellipse cx="210" cy="312" rx="142" ry="15" fill="url(#artGlow)"/>
 
-        <!-- window -->
         <rect x="46" y="34" width="328" height="238" rx="14" fill="#161a21" stroke="#232a35" stroke-width="2"/>
 
         <g clip-path="url(#artWindow)">
@@ -314,7 +473,6 @@
         <line x1="46" y1="68" x2="374" y2="68" stroke="#232a35"/>
         <line x1="134" y1="69" x2="134" y2="270" stroke="#232a35"/>
 
-        <!-- title: K mark + name -->
         <g transform="translate(61 40) scale(0.11) matrix(.1 0 0 -.1 0 218)">
           <path fill="#eef1f6" fill-rule="nonzero" d="M1338 2066c-49-18-63-31-398-355-157-152-316-305-354-341l-69-65 7 366c6 330 5 368-9 383-14 14-44 16-196 16-105 0-188-4-200-10-19-10-19-31-19-909 0-823 1-900 17-912 19-17 294-25 358-12l40 9 6 229c7 260 13 292 80 395 50 77 224 256 459 473 461 425 781 729 775 736-3 2-108 6-233 8-173 2-236-1-264-11"/>
           <path fill="url(#artK)" d="M1022 1149C827 976 776 892 775 750c0-73 4-93 28-142 109-223 453-400 960-497 142-27 157-27 157 2 0 39-48 191-88 279-73 158-183 318-340 496-96 108-342 362-351 362-3 0-57-45-119-101"/>
@@ -325,7 +483,6 @@
         <circle cx="352" cy="48" r="2.2" fill="#323c4c"/>
         <circle cx="362" cy="48" r="2.2" fill="#323c4c"/>
 
-        <!-- sidebar navigation -->
         <rect x="54" y="80" width="72" height="16" rx="5" fill="#3daee9" fill-opacity="0.16"/>
         <circle cx="63" cy="88" r="3" fill="#3daee9"/>
         <rect x="71" y="85" width="42" height="6" rx="3" fill="#3daee9" opacity="0.9"/>
@@ -343,7 +500,6 @@
         <circle cx="63" cy="224" r="3" fill="#323c4c"/>
         <rect x="71" y="221" width="40" height="6" rx="3" fill="#323c4c"/>
 
-        <!-- gauges -->
         <circle cx="184" cy="122" r="26" stroke="#232a35" stroke-width="8"/>
         <path d="M184 96a26 26 0 1 1 -24.73 34.03" stroke="#3daee9" stroke-width="8" stroke-linecap="round"/>
         <rect x="168" y="158" width="32" height="6" rx="3" fill="#323c4c"/>
@@ -356,7 +512,6 @@
         <path d="M324 96a26 26 0 1 1 -24.73 17.97" stroke="#fb923c" stroke-width="8" stroke-linecap="round"/>
         <rect x="308" y="158" width="32" height="6" rx="3" fill="#323c4c"/>
 
-        <!-- history chart -->
         <rect x="146" y="180" width="216" height="68" rx="8" fill="#12151b" stroke="#232a35"/>
         <line x1="158" y1="200" x2="350" y2="200" stroke="#232a35" opacity="0.6"/>
         <line x1="158" y1="218" x2="350" y2="218" stroke="#232a35" opacity="0.6"/>
@@ -366,7 +521,6 @@
         <circle cx="284" cy="196" r="3" fill="#5cbef1"/>
         <circle cx="320" cy="192" r="3" fill="#5cbef1"/>
 
-        <!-- stand -->
         <rect x="202" y="272" width="16" height="16" rx="4" fill="#1c212b" stroke="#232a35"/>
         <rect x="156" y="288" width="108" height="10" rx="5" fill="#232a35" stroke="#323c4c" stroke-width="1.5"/>
       </svg>
@@ -376,24 +530,30 @@
 </main>
 
 <footer>
-  <div class="container foot-top center">
-    <div>
-      <button type="button" class="logo sm" data-scroll-top aria-label="Наверх / To top">
-        <img src="https://raw.githubusercontent.com/VolRencs/Kleaner/main/kleaner/resources/Kleaner-logo.svg" alt="Kleaner" class="logo-banner">
-      </button>
+  <div class="container">
+    <div class="footer-panel">
+      <div class="footer-main">
+        <div class="foot-brand">
+          <button type="button" class="brand" data-scroll-top aria-label="To top" data-i18n-aria="nav.top">
+            <img class="logo-dark" src="assets/logo.svg" alt="Kleaner">
+            <img class="logo-light" src="assets/logo-light.svg" alt="Kleaner">
+          </button>
+          <p data-i18n="foot.tagline">Free and open-source Linux system optimizer and monitor.</p>
+        </div>
+        <div class="foot-links">
+          <a href="https://github.com/VolRencs/Kleaner/releases" target="_blank" rel="noopener" data-i18n="foot.rel">Releases</a>
+          <a href="https://github.com/VolRencs/Kleaner" target="_blank" rel="noopener" data-i18n="foot.src">Source code</a>
+          <a href="https://github.com/VolRencs/Kleaner/issues" target="_blank" rel="noopener" data-i18n="foot.iss">Report an issue</a>
+        </div>
+      </div>
+      <div class="foot-bot">
+        <p>© 2026 VolRen.</p>
+        <p class="muted small" data-i18n="foot.right" data-i18n-html>Open source &nbsp;•&nbsp; GPL-3.0 License</p>
+      </div>
     </div>
-    <div class="fres">
-      <a href="https://github.com/VolRencs/Kleaner/releases" target="_blank" rel="noopener" data-i18n="foot.rel">Releases</a>
-      <a href="https://github.com/VolRencs/Kleaner" target="_blank" rel="noopener" data-i18n="foot.src">Source code</a>
-      <a href="https://github.com/VolRencs/Kleaner/issues" target="_blank" rel="noopener" data-i18n="foot.iss">Report an issue</a>
-    </div>
-  </div>
-  <div class="container foot-bot">
-    <p>© 2026 VolRen.</p>
-    <p class="muted small" data-i18n="foot.right" data-i18n-html>Open source &nbsp;•&nbsp; GPL-3.0 License</p>
   </div>
 </footer>
 
-<script src="script.js?v=10"></script>
+<script src="script.js?v=11"></script>
 </body>
 </html>
