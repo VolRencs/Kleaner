@@ -2,6 +2,28 @@
 
 All notable changes to Kleaner are documented in this file.
 
+## 1.4.1 — 2026-12-29
+
+- Fixed deleting entries in the `/etc/hosts` editor: removed rows are now
+  dropped from the saved file instead of being written back, and the helper
+  rejects a stale write if the file changes during authentication.
+- IPv4/IPv6 address validation in the hosts editor is now strict: IPv6 is
+  checked with `QHostAddress`, and malformed addresses such as `:` or `1:2:3`
+  are rejected.
+- Fixed the system cleaner routing read-only user files to the privileged
+  helper, where they were rejected and silently left behind. Stale paths that
+  disappeared after scanning no longer leave the cleaner stuck in progress.
+- Directory sizes no longer follow symlinks, matching what cleanup actually
+  removes.
+- Editing startup entries now removes stale localized `Name[...]`/`Comment[...]`
+  values so the edited values are shown in every locale.
+- Switching the interface language back to "System language" now also resets
+  the default `QLocale`, so numbers and dates follow the system locale again.
+- Raised the minimum KDE Frameworks version to 6.33 and replaced the deprecated
+  `KConfigGroup::sync()` calls with `syncNow()`.
+- Updated the website asset cache-busting version, AppStream screenshot links
+  and the clang-format language standard.
+
 ## 1.4.0 — 2026-10-08
 
 - Qt 6.12 is now the minimum supported version. The CMake build requires

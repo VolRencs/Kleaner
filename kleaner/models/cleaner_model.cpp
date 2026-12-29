@@ -79,8 +79,6 @@ CleanerModel::CleanerModel(QObject *parent) :
         if (error.isEmpty()) {
             m_checkedPaths.clear();
             saveSelection();
-        }
-        if (error.isEmpty()) {
             scan();
         }
     });
@@ -394,5 +392,5 @@ void CleanerModel::saveSelection()
 {
     KConfigGroup group(KSharedConfig::openConfig(), QLatin1String(selectionGroup));
     group.writeEntry(QLatin1String(selectionKey), QStringList(m_checkedPaths.begin(), m_checkedPaths.end()));
-    group.sync();
+    group.syncNow();
 }

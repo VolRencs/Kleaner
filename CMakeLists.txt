@@ -4,7 +4,7 @@
 cmake_minimum_required(VERSION 3.25)
 
 project(kleaner
-    VERSION 1.4.0
+    VERSION 1.4.1
     DESCRIPTION "Linux System Optimizer and Monitoring"
     HOMEPAGE_URL "https://volrencs.github.io/Kleaner/"
     LANGUAGES CXX
@@ -16,7 +16,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 # KDE CMake infrastructure
-find_package(ECM 6.30 REQUIRED NO_MODULE)
+find_package(ECM 6.33 REQUIRED NO_MODULE)
 list(APPEND CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
 include(KDEInstallDirs)
 include(KDECompilerSettings NO_POLICY_SCOPE)
@@ -31,7 +31,7 @@ set(QT_SKIP_AUTO_PLUGIN_INCLUSION ON)
 set(QT_SKIP_AUTO_QML_PLUGIN_INCLUSION ON)
 
 find_package(Qt6 6.12 REQUIRED COMPONENTS Core)
-find_package(KF6 6.30 REQUIRED COMPONENTS CoreAddons)
+find_package(KF6 6.33 REQUIRED COMPONENTS CoreAddons)
 
 qt_standard_project_setup(REQUIRES 6.12)
 

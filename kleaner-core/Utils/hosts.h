@@ -10,6 +10,11 @@
 
 #include <QtQmlIntegration/qqmlintegration.h>
 
+namespace HostsFile
+{
+[[nodiscard]] QString serialize(const QStringList &lines, const QSet<int> &hostLines, const QVariantList &entries);
+}
+
 class Hosts : public QObject
 {
     Q_OBJECT
@@ -22,6 +27,7 @@ class Hosts : public QObject
     explicit Hosts(QObject *parent = nullptr);
 
     [[nodiscard]] QVariantList entriesProperty() const;
+    [[nodiscard]] Q_INVOKABLE bool isValidAddress(const QString &address) const;
 
     Q_INVOKABLE void reload();
     Q_INVOKABLE void setEntries(const QVariantList &entries);

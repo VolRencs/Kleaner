@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 find_package(Qt6 6.12 REQUIRED COMPONENTS Core DBus Concurrent)
-find_package(KF6 6.30 REQUIRED COMPONENTS CoreAddons Auth KIO)
+find_package(KF6 6.33 REQUIRED COMPONENTS CoreAddons Auth KIO)
 
 add_library(kleaner-core STATIC
     Info/cpu_info.cpp

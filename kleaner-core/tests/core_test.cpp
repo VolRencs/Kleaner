@@ -14,6 +14,7 @@
 #include "Info/cpu_info.h"
 #include "Info/memory_info.h"
 #include "Info/system_info.h"
+#include "Startup/startup_apps.h"
 #include "Utils/format.h"
 #include "Utils/helpers.h"
 #include "Utils/hosts.h"
@@ -61,11 +62,17 @@ class CoreTest : public QObject
     void cpuInfoReportsCores();
     void systemInfoReportsKernel();
     void hostsLoadsSystemFile();
+    void hostsSerializesDeletedEntries();
+    void hostsValidatesAddresses();
+    void startupSaveDropsLocalizedValues();
 
     void kauthErrorTextFallbacks();
 
     void cleanerComputesDirectorySize();
+    void cleanerIgnoresSymlinksInDirectorySize();
     void cleanerEmitsCleanedForMultipleUserPaths();
+    void cleanerRemovesReadOnlyFilesAsUser();
+    void cleanerEmitsCleanedForMissingPaths();
 };
 
 void CoreTest::procfsReadsUInt64()
@@ -167,6 +174,78 @@ void CoreTest::hostsLoadsSystemFile()
     QVERIFY(!hosts.entriesProperty().isEmpty());
 }
 
+void CoreTest::hostsSerializesDeletedEntries()
+{
+    const QStringList lines = {
+        QStringLiteral("# comment"),
+        QStringLiteral("127.0.0.1 localhost"),
+        QStringLiteral("::1 ip6-localhost"),
+        QStringLiteral("10.0.0.1 kept"),
+        QString(),
+    };
+    const QSet<int> hostLines = { 1, 2, 3 };
+    const QVariantList entries = {
+        QVariantMap { { QStringLiteral("line"), 1 }, { QStringLiteral("ip"), QStringLiteral("127.0.0.1") }, { QStringLiteral("names"), QStringLiteral("localhost updated") } },
+        // An entry kept with incomplete fields preserves its original line.
+        QVariantMap { { QStringLiteral("line"), 3 }, { QStringLiteral("ip"), QString() }, { QStringLiteral("names"), QString() } },
+        QVariantMap { { QStringLiteral("line"), -1 }, { QStringLiteral("ip"), QStringLiteral("192.168.1.5") }, { QStringLiteral("names"), QStringLiteral("newhost") } },
+    };
+
+    const QString content = HostsFile::serialize(lines, hostLines, entries);
+    // Line 2 (::1) was removed in the editor and must not be written back.
+    QCOMPARE(content, QStringLiteral("# comment\n127.0.0.1\tlocalhost updated\n10.0.0.1 kept\n192.168.1.5\tnewhost\n"));
+}
+
+void CoreTest::hostsValidatesAddresses()
+{
+    Hosts hosts;
+    for (const QString &address : { QStringLiteral("127.0.0.1"), QStringLiteral("192.168.1.10"), QStringLiteral("::1"), QStringLiteral("2001:db8::1"),
+                                    QStringLiteral("fe80::1"), QStringLiteral("::ffff:192.0.2.1") }) {
+        QVERIFY2(hosts.isValidAddress(address), qPrintable(address));
+    }
+    for (const QString &address : { QString(), QStringLiteral("localhost"), QStringLiteral(":"), QStringLiteral(":::"), QStringLiteral("1:2:3"),
+                                    QStringLiteral("999.1.1.1"), QStringLiteral("1.2.3"), QStringLiteral("1.2.3.4.5"), QStringLiteral("2001:db8:::1"),
+                                    QStringLiteral("127.0.0.1 extra"), QStringLiteral("fe80::1%eth0") }) {
+        QVERIFY2(!hosts.isValidAddress(address), qPrintable(address));
+    }
+}
+
+void CoreTest::startupSaveDropsLocalizedValues()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("sample.desktop"));
+
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Text));
+    file.write("[Desktop Entry]\n"
+               "Type=Application\n"
+               "Name=Old name\n"
+               "Name[ru]=Старое имя\n"
+               "Name[uk]=Стара назва\n"
+               "Comment=Old comment\n"
+               "Comment[ru]=Старый комментарий\n"
+               "Exec=old-command\n"
+               "\n"
+               "[Desktop Action Extra]\n"
+               "Name[ru]=Действие\n");
+    file.close();
+
+    StartupApps apps;
+    QVERIFY(apps.save(path, QStringLiteral("New name"), QStringLiteral("New comment"), QStringLiteral("new-command"), QString()));
+
+    QVERIFY(file.open(QIODevice::ReadOnly | QIODevice::Text));
+    const QString content = QString::fromUtf8(file.readAll());
+    QVERIFY(content.contains(QStringLiteral("Name=New name\n")));
+    QVERIFY(content.contains(QStringLiteral("Comment=New comment\n")));
+    QVERIFY(content.contains(QStringLiteral("Exec=new-command\n")));
+    QVERIFY(!content.contains(QStringLiteral("Name[ru]=Старое")));
+    QVERIFY(!content.contains(QStringLiteral("Name[uk]=")));
+    QVERIFY(!content.contains(QStringLiteral("Comment[ru]=")));
+    // Localized keys in unrelated groups must be left untouched.
+    QVERIFY(content.contains(QStringLiteral("[Desktop Action Extra]\nName[ru]=Действие\n")));
+}
+
 void CoreTest::kauthErrorTextFallbacks()
 {
     QVERIFY(Kauth::errorText(nullptr).isEmpty());
@@ -208,6 +287,27 @@ void CoreTest::cleanerComputesDirectorySize()
     QCOMPARE(Cleaner::directorySize(dir.path()), 1100ULL);
 }
 
+void CoreTest::cleanerIgnoresSymlinksInDirectorySize()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+
+    const QString target = dir.filePath(QStringLiteral("target"));
+    QVERIFY(QDir().mkpath(target));
+    QFile inside(dir.filePath(QStringLiteral("target/inside.txt")));
+    QVERIFY(inside.open(QIODevice::WriteOnly));
+    inside.write(QByteArray(100, 'x'));
+    inside.close();
+
+    QFile outside(dir.filePath(QStringLiteral("outside.txt")));
+    QVERIFY(outside.open(QIODevice::WriteOnly));
+    outside.write(QByteArray(1000, 'y'));
+    outside.close();
+
+    QVERIFY(QFile::link(outside.fileName(), dir.filePath(QStringLiteral("target/link.txt"))));
+    QCOMPARE(Cleaner::directorySize(target), 100ULL);
+}
+
 void CoreTest::cleanerEmitsCleanedForMultipleUserPaths()
 {
     QTemporaryDir dir;
@@ -239,6 +339,45 @@ void CoreTest::cleanerEmitsCleanedForMultipleUserPaths()
     for (const QString &path : paths) {
         QVERIFY(!QFile::exists(path));
     }
+}
+
+void CoreTest::cleanerRemovesReadOnlyFilesAsUser()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+
+    const QString path = dir.filePath(QStringLiteral("readonly.cache"));
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write(QByteArray(64, 'x'));
+    file.close();
+    QVERIFY(file.setPermissions(QFileDevice::ReadOwner));
+
+    Cleaner cleaner;
+    QSignalSpy spy(&cleaner, &Cleaner::cleaned);
+    cleaner.clean({ path }, { { path, QVariant::fromValue<qulonglong>(64) } }, {}, false);
+
+    QTRY_COMPARE(spy.count(), 1);
+    QCOMPARE(spy.first().at(0).toInt(), 1);
+    QCOMPARE(spy.first().at(1).toULongLong(), 64ULL);
+    QVERIFY(spy.first().at(2).toString().isEmpty());
+    QVERIFY(!QFile::exists(path));
+}
+
+void CoreTest::cleanerEmitsCleanedForMissingPaths()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("already-gone.cache"));
+
+    Cleaner cleaner;
+    QSignalSpy spy(&cleaner, &Cleaner::cleaned);
+    cleaner.clean({ path }, { { path, QVariant::fromValue<qulonglong>(123) } }, {}, false);
+
+    QTRY_COMPARE(spy.count(), 1);
+    QCOMPARE(spy.first().at(0).toInt(), 0);
+    QCOMPARE(spy.first().at(1).toULongLong(), 0ULL);
+    QVERIFY(spy.first().at(2).toString().isEmpty());
 }
 
 QTEST_GUILESS_MAIN(CoreTest)

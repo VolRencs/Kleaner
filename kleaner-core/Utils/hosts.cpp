@@ -5,8 +5,10 @@
 
 #include "Utils/kauth.h"
 
+#include <QAbstractSocket>
 #include <QFile>
 #include <QFileInfo>
+#include <QHostAddress>
 #include <QMap>
 #include <QRegularExpression>
 
@@ -21,6 +23,69 @@ const QRegularExpression &whitespacePattern()
     static const QRegularExpression pattern(QStringLiteral("\\s+"));
     return pattern;
 }
+
+const QRegularExpression &ipv4Pattern()
+{
+    static const QRegularExpression pattern(QStringLiteral("^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$"));
+    return pattern;
+}
+}
+
+QString HostsFile::serialize(const QStringList &lines, const QSet<int> &hostLines, const QVariantList &entries)
+{
+    QMap<int, QString> replacements;
+    QSet<int> retainedLines;
+    QStringList appended;
+
+    for (const QVariant &variant : entries) {
+        const QVariantMap entry = variant.toMap();
+        const QString ip = entry.value(QStringLiteral("ip")).toString().trimmed();
+        const QString names = entry.value(QStringLiteral("names")).toString().trimmed();
+
+        bool lineOk = false;
+        const int originalLine = entry.value(QStringLiteral("line")).toInt(&lineOk);
+        const bool hasOriginalLine = lineOk && originalLine >= 0 && originalLine < lines.size();
+        if (hasOriginalLine) {
+            // An entry that still exists keeps its line even when the fields are
+            // incomplete, so editing never silently drops existing content.
+            retainedLines.insert(originalLine);
+        }
+
+        if (ip.isEmpty() || names.isEmpty() || ip.contains(QLatin1Char('\n')) || names.contains(QLatin1Char('\n'))) {
+            continue;
+        }
+
+        const QString line = ip + QLatin1Char('\t') + names;
+        if (hasOriginalLine) {
+            replacements.insert(originalLine, line);
+        } else {
+            appended.append(line);
+        }
+    }
+
+    QStringList output;
+    output.reserve(lines.size() + appended.size());
+    for (int i = 0; i < lines.size(); ++i) {
+        if (hostLines.contains(i)) {
+            // A host line missing from the edited list was deleted in the UI.
+            if (!retainedLines.contains(i)) {
+                continue;
+            }
+            output.append(replacements.contains(i) ? replacements.value(i) : lines.at(i));
+            continue;
+        }
+        output.append(lines.at(i));
+    }
+
+    // The split leaves an empty item for the file's final newline. Drop
+    // trailing empties first so appended entries do not get a blank line
+    // inserted in front of them.
+    while (!output.isEmpty() && output.last().isEmpty()) {
+        output.removeLast();
+    }
+    output.append(appended);
+
+    return output.join(QLatin1Char('\n')) + QLatin1Char('\n');
 }
 
 Hosts::Hosts(QObject *parent) :
@@ -32,6 +97,30 @@ Hosts::Hosts(QObject *parent) :
 QVariantList Hosts::entriesProperty() const
 {
     return m_entries;
+}
+
+bool Hosts::isValidAddress(const QString &address) const
+{
+    const QString value = address.trimmed();
+    if (value.isEmpty() || value.contains(whitespacePattern()) || value.contains(QLatin1Char('%'))) {
+        return false;
+    }
+
+    if (!value.contains(QLatin1Char(':'))) {
+        const QRegularExpressionMatch match = ipv4Pattern().match(value);
+        if (!match.hasMatch()) {
+            return false;
+        }
+        for (int i = 1; i <= 4; ++i) {
+            if (match.captured(i).toInt() > 255) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    QHostAddress parsed;
+    return parsed.setAddress(value) && parsed.protocol() == QAbstractSocket::IPv6Protocol;
 }
 
 void Hosts::reload()
@@ -113,50 +202,12 @@ void Hosts::save()
         return;
     }
 
-    QMap<int, QString> replacements;
-    QStringList appended;
-
-    for (const QVariant &variant : std::as_const(m_entries)) {
-        const QVariantMap entry = variant.toMap();
-        const QString ip = entry.value(QStringLiteral("ip")).toString().trimmed();
-        const QString names = entry.value(QStringLiteral("names")).toString().trimmed();
-
-        // Incomplete rows keep their original line instead of being dropped.
-        if (ip.isEmpty() || names.isEmpty() || ip.contains(QLatin1Char('\n')) || names.contains(QLatin1Char('\n'))) {
-            continue;
-        }
-
-        const QString line = ip + QLatin1Char('\t') + names;
-
-        bool lineOk = false;
-        const int originalLine = entry.value(QStringLiteral("line")).toInt(&lineOk);
-        if (lineOk && originalLine >= 0 && originalLine < m_lines.size()) {
-            replacements.insert(originalLine, line);
-        } else {
-            appended.append(line);
-        }
-    }
-
-    QStringList output;
-    output.reserve(m_lines.size() + appended.size());
-    for (int i = 0; i < m_lines.size(); ++i) {
-        if (m_hostLines.contains(i)) {
-            output.append(replacements.contains(i) ? replacements.value(i) : m_lines.at(i));
-            continue;
-        }
-        output.append(m_lines.at(i));
-    }
-
-    output.append(appended);
-    while (output.size() > 1 && output.last().isEmpty()) {
-        output.removeLast();
-    }
-
-    const QString content = output.join(QLatin1Char('\n')) + QLatin1Char('\n');
+    const QString content = HostsFile::serialize(m_lines, m_hostLines, m_entries);
 
     KAuth::Action action(QStringLiteral(KLEANER_APP_ID ".writehosts"));
     action.setHelperId(QStringLiteral(KLEANER_HELPER_ID));
     action.addArgument(QStringLiteral("content"), content.toUtf8());
+    action.addArgument(QStringLiteral("lastModified"), m_lastModified);
 
     KAuth::ExecuteJob *job = action.execute();
     connect(job, &KJob::result, this, [this](KJob *kjob) {

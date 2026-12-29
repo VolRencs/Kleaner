@@ -45,15 +45,15 @@
 
     <screenshots>
         <screenshot type="default">
-            <image>https://raw.githubusercontent.com/VolRencs/Kleaner/v1.3.3/docs/screenshots/dashboard.png</image>
+            <image>https://raw.githubusercontent.com/VolRencs/Kleaner/v1.4.1/docs/screenshots/dashboard.png</image>
             <caption>Dashboard with live system overview</caption>
         </screenshot>
         <screenshot>
-            <image>https://raw.githubusercontent.com/VolRencs/Kleaner/v1.3.3/docs/screenshots/processes.png</image>
+            <image>https://raw.githubusercontent.com/VolRencs/Kleaner/v1.4.1/docs/screenshots/processes.png</image>
             <caption>Process list with sorting and filtering</caption>
         </screenshot>
         <screenshot>
-            <image>https://raw.githubusercontent.com/VolRencs/Kleaner/v1.3.3/docs/screenshots/cleaner.png</image>
+            <image>https://raw.githubusercontent.com/VolRencs/Kleaner/v1.4.1/docs/screenshots/cleaner.png</image>
             <caption>System cleaner</caption>
         </screenshot>
     </screenshots>
@@ -63,6 +63,11 @@
     </provides>
 
     <releases>
+        <release version="1.4.1" date="2026-12-29">
+            <description>
+                <p>Bug-fix release. Deleting entries in the hosts editor now works and stale writes are rejected, IPv6 validation is strict, the system cleaner correctly handles read-only and stale user files and no longer follows symlinks when measuring sizes, editing startup entries updates localized names, and returning to the system language resets locale formatting. Kleaner now requires KDE Frameworks 6.33 and uses non-deprecated KConfig APIs.</p>
+            </description>
+        </release>
         <release version="1.4.0" date="2026-10-08">
             <description>
                 <p>Kleaner now requires Qt 6.12 and CMake 3.25. The C++ backend is registered in the QML module and bound to the engine with the new Qt 6.12 external singleton API, so the whole interface is visible to QML tooling and lints clean. The interface uses the new Color singleton and honours the platform reduce-motion accessibility preference. Settings gained a Launch at login switch: when the system tray is available the application starts hidden in the tray, and cancelling the polkit prompt now ends the cleanup with a clear message instead of leaving the progress message on screen. Russian and Ukrainian translations updated.</p>

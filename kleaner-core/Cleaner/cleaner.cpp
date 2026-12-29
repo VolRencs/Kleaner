@@ -17,6 +17,10 @@
 #include <QStandardPaths>
 #include <QtConcurrent>
 
+#include <cerrno>
+#include <sys/stat.h>
+#include <unistd.h>
+
 #include <KAuth/Action>
 #include <KAuth/ExecuteJob>
 #include <KIO/EmptyTrashJob>
@@ -24,6 +28,39 @@
 
 namespace
 {
+enum class RemovalAccess {
+    User,
+    Root,
+    Missing,
+};
+
+// Mirrors the permissions the kernel checks when unlinking an entry: write and
+// search access on the parent directory, plus ownership in sticky directories
+// such as /tmp. File write permission is irrelevant for unlink().
+RemovalAccess checkRemovalAccess(const QString &path)
+{
+    const QByteArray encodedPath = QFile::encodeName(path);
+    struct stat target {};
+    if (::lstat(encodedPath.constData(), &target) != 0) {
+        return errno == ENOENT || errno == ENOTDIR ? RemovalAccess::Missing : RemovalAccess::Root;
+    }
+
+    const QByteArray encodedParent = QFile::encodeName(QFileInfo(path).absolutePath());
+    struct stat parent {};
+    if (::stat(encodedParent.constData(), &parent) != 0 || ::access(encodedParent.constData(), W_OK | X_OK) != 0) {
+        return RemovalAccess::Root;
+    }
+
+    if ((parent.st_mode & S_ISVTX) != 0) {
+        const uid_t uid = ::geteuid();
+        if (target.st_uid != uid && parent.st_uid != uid) {
+            return RemovalAccess::Root;
+        }
+    }
+
+    return RemovalAccess::User;
+}
+
 struct CleanCategory {
     QString title;
     QStringList targets;
@@ -112,7 +149,7 @@ QString Cleaner::trashDirectory()
 qulonglong Cleaner::directorySize(const QString &path)
 {
     const QFileInfo info(path);
-    if (!info.exists()) {
+    if (!info.exists() || info.isSymLink()) {
         return 0;
     }
     if (info.isFile()) {
@@ -121,7 +158,10 @@ qulonglong Cleaner::directorySize(const QString &path)
 
     qulonglong total = 0;
     using Flag = QDirListing::IteratorFlag;
-    for (const auto &entry : QDirListing(path, Flag::FilesOnly | Flag::Recursive | Flag::ResolveSymlinks)) {
+    for (const auto &entry : QDirListing(path, Flag::FilesOnly | Flag::Recursive)) {
+        if (entry.isSymLink()) {
+            continue;
+        }
         total += static_cast<qulonglong>(entry.size());
     }
     return total;
@@ -292,18 +332,21 @@ void Cleaner::clean(const QStringList &paths, const QVariantMap &sizes, const QS
             continue;
         }
 
-        const QFileInfo info(cleanedPath);
-        const QFileInfo parentInfo(info.absolutePath());
-        const bool writable = (info.exists() ? info.isWritable() : parentInfo.isWritable()) && parentInfo.isWritable();
-        if (writable) {
+        switch (checkRemovalAccess(cleanedPath)) {
+        case RemovalAccess::Missing:
+            continue;
+        case RemovalAccess::User: {
             userPaths.append(cleanedPath);
             qulonglong size = sizes.value(cleanedPath).toULongLong();
             if (size == 0) {
                 size = sizes.value(path).toULongLong();
             }
             userPathSizes.insert(cleanedPath, size);
-        } else {
+            break;
+        }
+        case RemovalAccess::Root:
             rootPaths.append(cleanedPath);
+            break;
         }
     }
 
@@ -403,5 +446,10 @@ void Cleaner::clean(const QStringList &paths, const QVariantMap &sizes, const QS
             }
             finish(kjob->error() != KJob::NoError ? kjob->errorString() : QString());
         });
+    }
+
+    if (state->remaining == 0) {
+        // Every selected path was already gone, so there is no job to finish.
+        Q_EMIT cleaned(0, 0, {});
     }
 }

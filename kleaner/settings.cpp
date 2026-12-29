@@ -44,7 +44,7 @@ void Settings::setStartPage(const QString &startPage)
         return;
     }
     m_group.writeEntry(QStringLiteral("StartPage"), startPage);
-    m_group.sync();
+    m_group.syncNow();
     Q_EMIT changed();
 }
 
@@ -59,7 +59,7 @@ void Settings::setCloseBehavior(const QString &closeBehavior)
         return;
     }
     m_group.writeEntry(QStringLiteral("CloseBehavior"), closeBehavior);
-    m_group.sync();
+    m_group.syncNow();
     Q_EMIT changed();
 }
 
@@ -74,7 +74,7 @@ void Settings::setUseTray(bool useTray)
         return;
     }
     m_group.writeEntry(QStringLiteral("UseTray"), useTray);
-    m_group.sync();
+    m_group.syncNow();
     Q_EMIT changed();
 }
 
@@ -89,7 +89,7 @@ void Settings::setLanguage(const QString &language)
         return;
     }
     m_group.writeEntry(QStringLiteral("Language"), language);
-    m_group.sync();
+    m_group.syncNow();
     Q_EMIT languageChanged();
 }
 
@@ -269,5 +269,5 @@ QStringList Settings::translationDirectories()
 
 void Settings::sync()
 {
-    m_group.sync();
+    m_group.syncNow();
 }

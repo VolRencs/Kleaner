@@ -173,6 +173,8 @@ ActionReply KleanerHelper::clean(const QVariantMap &args)
 
     int removed = 0;
     qulonglong freed = 0;
+    QStringList rejectedPaths;
+    QStringList failedPaths;
     const auto partialData = [&removed, &freed] {
         return QVariantMap {
             { QStringLiteral("removed"), removed },
@@ -185,6 +187,7 @@ ActionReply KleanerHelper::clean(const QVariantMap &args)
         const QString path = QDir::cleanPath(rawPath);
 
         if (!path.startsWith(QLatin1Char('/')) || path.contains(QLatin1String("/../"))) {
+            rejectedPaths.append(rawPath);
             continue;
         }
 
@@ -196,6 +199,7 @@ ActionReply KleanerHelper::clean(const QVariantMap &args)
             }
         }
         if (!allowed) {
+            rejectedPaths.append(rawPath);
             continue;
         }
 
@@ -213,20 +217,28 @@ ActionReply KleanerHelper::clean(const QVariantMap &args)
                 }
             }
             if (!canonicalAllowed) {
+                rejectedPaths.append(rawPath);
                 continue;
             }
+        }
+
+        if (!info.exists() && !info.isSymLink()) {
+            // The file disappeared after the scan; there is nothing to remove.
+            continue;
         }
 
         const qulonglong size = pathSize(path);
         bool success = false;
         if (info.isDir() && !info.isSymLink()) {
             success = removeTree(path);
-        } else if (info.exists() || info.isSymLink()) {
+        } else {
             success = QFile::remove(path);
         }
         if (success) {
             ++removed;
             freed += size;
+        } else {
+            failedPaths.append(path);
         }
     }
 
@@ -324,6 +336,13 @@ ActionReply KleanerHelper::clean(const QVariantMap &args)
         freed += journalFreed;
     }
 
+    if (!rejectedPaths.isEmpty()) {
+        return errorReply(QStringLiteral("Refused to clean paths outside the allowed locations."), partialData());
+    }
+    if (!failedPaths.isEmpty()) {
+        return errorReply(QStringLiteral("Failed to remove some selected files."), partialData());
+    }
+
     ActionReply reply;
     reply.setData(partialData());
     return reply;
@@ -335,6 +354,14 @@ ActionReply KleanerHelper::writehosts(const QVariantMap &args)
 
     if (content.size() > 1024 * 1024 || content.contains('\0')) {
         return errorReply(QStringLiteral("Invalid content for /etc/hosts."));
+    }
+
+    const qint64 expectedLastModified = args.value(QStringLiteral("lastModified")).toLongLong();
+    if (expectedLastModified > 0) {
+        const QFileInfo current(QStringLiteral("/etc/hosts"));
+        if (!current.exists() || current.lastModified().toMSecsSinceEpoch() != expectedLastModified) {
+            return errorReply(QStringLiteral("The hosts file changed on disk. Reload it and try again."));
+        }
     }
 
     QSaveFile file(QStringLiteral("/etc/hosts"));

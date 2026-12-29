@@ -82,6 +82,12 @@ bool writeKeys(const QString &path, const QHash<QString, QString> &updates)
                     replaced.insert(key);
                     continue;
                 }
+                // A localized variant such as Name[ru] would shadow the updated
+                // base value, so drop it when the base key changes.
+                const int bracket = key.indexOf(QLatin1Char('['));
+                if (bracket > 0 && updates.contains(key.left(bracket))) {
+                    continue;
+                }
             }
         }
         output.append(rawLine);

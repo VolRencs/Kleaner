@@ -9,7 +9,7 @@
 [![build](https://github.com/VolRencs/Kleaner/actions/workflows/build.yml/badge.svg)](https://github.com/VolRencs/Kleaner/actions/workflows/build.yml)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square)](LICENSE)
 [![Qt](https://img.shields.io/badge/Qt-6.12%2B-green?style=flat-square)](https://www.qt.io/)
-[![KDE Frameworks](https://img.shields.io/badge/KDE%20Frameworks-6.30%2B-blue?style=flat-square)](https://kde.org/)
+[![KDE Frameworks](https://img.shields.io/badge/KDE%20Frameworks-6.33%2B-blue?style=flat-square)](https://kde.org/)
 
 [Website](https://volrencs.github.io/Kleaner/) ·
 [Releases](https://github.com/VolRencs/Kleaner/releases) ·

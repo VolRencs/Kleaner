@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 find_package(Qt6 6.12 REQUIRED COMPONENTS Quick QuickControls2 Widgets Concurrent LinguistTools)
-find_package(KF6 6.30 REQUIRED COMPONENTS Kirigami Config DBusAddons StatusNotifierItem Auth)
+find_package(KF6 6.33 REQUIRED COMPONENTS Kirigami Config DBusAddons StatusNotifierItem Auth)
 
 qt_add_executable(kleaner
     main.cpp

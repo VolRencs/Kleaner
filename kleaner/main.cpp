@@ -115,9 +115,9 @@ int main(int argc, char *argv[])
 
         const QString configured = settings.language();
         const QLocale locale = configured.isEmpty() ? QLocale::system() : QLocale(configured);
-        if (!configured.isEmpty()) {
-            QLocale::setDefault(locale);
-        }
+        // Keep numeric/date formatting in sync when switching back to the
+        // system language as well, not only when an explicit language is set.
+        QLocale::setDefault(locale);
 
         // QTranslator::load() walks the locale's UI languages itself, so the
         // ru-RU -> ru fallback chain does not have to be built by hand.

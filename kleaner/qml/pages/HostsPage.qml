@@ -28,22 +28,7 @@ Kirigami.Page {
     }
 
     function isValidAddress(text) {
-        const value = text.trim();
-        if (value.length === 0 || /\s/.test(value)) {
-            return false;
-        }
-        const ipv4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
-        const match = ipv4.exec(value);
-        if (match) {
-            for (let i = 1; i <= 4; ++i) {
-                const octet = parseInt(match[i], 10);
-                if (octet > 255) {
-                    return false;
-                }
-            }
-            return true;
-        }
-        return /^[0-9a-fA-F:]+$/.test(value) && value.includes(":");
+        return Hosts.isValidAddress(text);
     }
 
     function areValidNames(text) {
