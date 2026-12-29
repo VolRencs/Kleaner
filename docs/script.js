@@ -16,6 +16,10 @@ function writeStorage(key, value) {
   try { localStorage.setItem(key, value); } catch (e) { /* private mode */ }
 }
 
+document.querySelectorAll('[data-year]').forEach(el => {
+  el.textContent = String(new Date().getFullYear());
+});
+
 const I18N = {
   ru: {
     'doc.title': 'Kleaner — оптимизатор и монитор системы Linux',
