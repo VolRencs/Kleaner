@@ -25,6 +25,6 @@ pkgbase = kleaner
 	conflicts = kleaner-git
 	options = !lto
 	source = kleaner-1.4.1.tar.gz::https://github.com/VolRencs/Kleaner/archive/refs/tags/v1.4.1.tar.gz
-	sha256sums = SKIP
+	sha256sums = 36227a4779953a83b7c94e008f470fb366f17ec673a9c6b58773936e23251002
 
 pkgname = kleaner

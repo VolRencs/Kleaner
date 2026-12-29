@@ -23,7 +23,7 @@ optdepends=('breeze-icons: icon theme for the KDE desktop')
 conflicts=('kleaner-git')
 options=('!lto')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/VolRencs/Kleaner/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('36227a4779953a83b7c94e008f470fb366f17ec673a9c6b58773936e23251002')
 
 build() {
     cmake -S "Kleaner-$pkgver" -B build -G Ninja \
